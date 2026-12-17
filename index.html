@@ -3,44 +3,157 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080808">
-  <title>Chudai Ka Bakra</title>
+  <meta name="theme-color" content="#090707">
+  <title>Chudai Ka Bakra — The Listening Room</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; }
+    :root { color-scheme: dark; --red:#d51e35; --muted:#a59b9b; }
+    * { box-sizing:border-box; }
     body {
-      margin: 0; min-height: 100svh; display: grid; place-items: center;
-      padding: 28px 18px; color: #f5f5f5;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: radial-gradient(ellipse at 50% 35%, #321012 0%, #12090a 42%, #050505 78%);
+      margin:0; min-height:100svh; padding:28px 20px; display:grid; place-items:center;
+      color:#f7f1ef; font-family:"DM Sans",system-ui,sans-serif; overflow-x:hidden;
+      background:
+        radial-gradient(ellipse at 14% 12%, #68151d55 0, transparent 36%),
+        radial-gradient(ellipse at 88% 88%, #4b101855 0, transparent 35%),
+        linear-gradient(135deg,#080707 0%,#130b0c 52%,#080707 100%);
     }
-    main { width: min(100%, 390px); text-align: center; }
-    .art {
-      width: 100%; aspect-ratio: 1; display: block; object-fit: cover;
-      border-radius: 18px; box-shadow: 0 22px 65px #000b, 0 0 32px #b5092633;
-      border: 1px solid #ffffff1c;
+    body:before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.12;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E"); }
+    .shell { width:min(100%,960px); position:relative; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin:0 2px 22px; }
+    .brand { display:flex; align-items:center; gap:10px; color:#eee4e2; font-size:11px; font-weight:700; letter-spacing:.24em; text-transform:uppercase; }
+    .brand-mark { width:27px; height:27px; display:grid; place-items:center; border:1px solid #a72a3b; border-radius:50%; color:#f05a6b; font-family:Georgia,serif; font-size:15px; }
+    .live { color:#c7aeb0; font-size:10px; letter-spacing:.17em; text-transform:uppercase; }
+    .live:before { content:""; display:inline-block; width:6px; height:6px; margin:0 8px 1px 0; border-radius:50%; background:#dc344b; box-shadow:0 0 12px #dc344b; }
+    .card { display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr); gap:clamp(26px,5vw,58px); align-items:center;
+      padding:clamp(22px,5vw,54px); border:1px solid #ffffff17; border-radius:27px;
+      background:linear-gradient(145deg,#ffffff0d,#ffffff04 55%,#6e15200b);
+      box-shadow:0 35px 100px #0009,inset 0 1px #ffffff12; backdrop-filter:blur(18px); }
+    .art-wrap { position:relative; max-width:430px; width:100%; margin:auto; }
+    .art-wrap:before { content:""; position:absolute; inset:12% 7% -5%; background:#b20e2c; filter:blur(52px); opacity:.22; z-index:-1; }
+    .art { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:17px; border:1px solid #ffffff25; box-shadow:0 22px 55px #000b; }
+    .art-caption { display:flex; justify-content:space-between; margin:13px 3px 0; color:#9e8e90; font-size:9px; letter-spacing:.2em; text-transform:uppercase; }
+    .eyebrow { color:#e04b5e; font-size:10px; font-weight:700; letter-spacing:.25em; text-transform:uppercase; }
+    h1 { margin:15px 0 9px; font-family:"Playfair Display",Georgia,serif; font-size:clamp(32px,5vw,54px); line-height:1.04; letter-spacing:-.035em; font-weight:700; }
+    .description { margin:0; max-width:340px; color:#aa9d9e; font-size:13px; line-height:1.8; }
+    .rule { height:1px; margin:27px 0 23px; background:linear-gradient(90deg,#a62b3b88,transparent); }
+    .track-row { display:flex; align-items:center; gap:13px; margin-bottom:22px; }
+    .mini-art { width:47px; height:47px; border-radius:9px; object-fit:cover; border:1px solid #ffffff22; }
+    .track-name { font-size:13px; font-weight:700; }
+    .track-type { margin-top:4px; color:#8f8283; font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+    .playline { display:flex; align-items:center; gap:14px; }
+    .play { flex:0 0 52px; width:52px; height:52px; border:0; border-radius:50%; cursor:pointer; color:white;
+      background:linear-gradient(145deg,#ef4055,#a80e27); box-shadow:0 8px 24px #c0163545,inset 0 1px #ffffff55;
+      display:grid; place-items:center; transition:transform .2s,filter .2s; }
+    .play:hover { transform:translateY(-2px) scale(1.04); filter:brightness(1.12); }
+    .play svg { width:19px; height:19px; fill:currentColor; }
+    .timeline { flex:1; min-width:0; }
+    input[type=range] { width:100%; accent-color:#e43a51; cursor:pointer; }
+    .times { display:flex; justify-content:space-between; margin-top:3px; color:#95898a; font-size:10px; font-variant-numeric:tabular-nums; }
+    .bottom { display:flex; justify-content:space-between; align-items:center; margin-top:25px; color:#766a6b; font-size:9px; letter-spacing:.16em; text-transform:uppercase; }
+    .volume { display:flex; align-items:center; gap:8px; width:104px; }
+    .volume input { width:68px; }
+    audio { display:none; }
+    .footer { text-align:center; margin-top:18px; color:#65595a; font-size:10px; letter-spacing:.12em; }
+    @media(max-width:680px) {
+      body { padding:18px 14px; }
+      .topbar { margin-bottom:15px; }
+      .card { grid-template-columns:1fr; gap:28px; padding:20px; border-radius:22px; }
+      .art-wrap { max-width:min(100%,390px); }
+      .art { border-radius:13px; }
+      .content { padding:0 3px 5px; }
+      h1 { font-size:39px; }
+      .rule { margin:20px 0 18px; }
+      .bottom { margin-top:20px; }
     }
-    h1 { margin: 24px 0 5px; font-size: clamp(23px, 7vw, 30px); letter-spacing: .02em; }
-    .sub { margin: 0 0 24px; color: #aaa; font-size: 13px; letter-spacing: .16em; text-transform: uppercase; }
-    .player {
-      padding: 18px; border-radius: 16px; background: #ffffff0b;
-      border: 1px solid #ffffff18; backdrop-filter: blur(12px);
-    }
-    audio { width: 100%; height: 42px; }
-    .note { margin-top: 16px; color: #777; font-size: 12px; }
+    @media(prefers-reduced-motion:reduce) { *,*:before,*:after { transition:none!important; } }
   </style>
 </head>
 <body>
-  <main>
-    <img class="art" src="./8f0c4efc-ec80-4bc2-8c9a-a041c4424351.jpeg" alt="Chudai Ka Bakra cover art">
-    <h1>Chudai Ka Bakra</h1>
-    <p class="sub">Now playing</p>
-    <section class="player" aria-label="Audio player">
-      <audio controls preload="metadata">
-        <source src="./Chudai%20ka%20bakra.mp3" type="audio/mpeg">
-        Your browser does not support audio playback.
-      </audio>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">音</span> After Hours</div>
+      <div class="live">Audio experience</div>
+    </header>
+    <section class="card">
+      <div class="art-wrap">
+        <img class="art" src="./8f0c4efc-ec80-4bc2-8c9a-a041c4424351.jpeg" alt="Chudai Ka Bakra cover art">
+        <div class="art-caption"><span>Single artwork</span><span>01 / 01</span></div>
+      </div>
+      <div class="content">
+        <div class="eyebrow">The listening room</div>
+        <h1>Chudai<br>Ka Bakra</h1>
+        <p class="description">One track. One cover. Your own little corner for listening.</p>
+        <div class="rule"></div>
+        <div class="track-row">
+          <img class="mini-art" src="./8f0c4efc-ec80-4bc2-8c9a-a041c4424351.jpeg" alt="">
+          <div><div class="track-name">Chudai ka bakra</div><div class="track-type">MP3 audio</div></div>
+        </div>
+        <div class="playline">
+          <button class="play" id="play" type="button" aria-label="Play audio">
+            <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <div class="timeline">
+            <input id="seek" type="range" min="0" max="100" value="0" step=".1" aria-label="Seek audio">
+            <div class="times"><span id="current">0:00</span><span id="duration">0:00</span></div>
+          </div>
+        </div>
+        <div class="bottom">
+          <span id="status">Ready to play</span>
+          <label class="volume">VOL <input id="volume" type="range" min="0" max="1" value=".85" step=".01" aria-label="Volume"></label>
+        </div>
+        <audio id="audio" preload="metadata">
+          <source src="./Chudai%20ka%20bakra.mp3" type="audio/mpeg">
+          Your browser does not support audio playback.
+        </audio>
+      </div>
     </section>
-    <p class="note">Press play to listen</p>
+    <footer class="footer">MADE FOR THE MOMENT · LISTEN YOUR WAY</footer>
   </main>
+  <script>
+    const audio = document.getElementById('audio');
+    const play = document.getElementById('play');
+    const playIcon = document.getElementById('playIcon');
+    const seek = document.getElementById('seek');
+    const current = document.getElementById('current');
+    const duration = document.getElementById('duration');
+    const status = document.getElementById('status');
+    const volume = document.getElementById('volume');
+    const format = value => {
+      if (!Number.isFinite(value)) return '0:00';
+      const m = Math.floor(value / 60);
+      const s = Math.floor(value % 60).toString().padStart(2, '0');
+      return m + ':' + s;
+    };
+    function setPlaying(isPlaying) {
+      play.setAttribute('aria-label', isPlaying ? 'Pause audio' : 'Play audio');
+      playIcon.innerHTML = isPlaying
+        ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+      status.textContent = isPlaying ? 'Now playing' : 'Paused';
+    }
+    play.addEventListener('click', async () => {
+      if (audio.paused) {
+        try { await audio.play(); } catch { status.textContent = 'Tap play to start'; }
+      } else audio.pause();
+    });
+    audio.addEventListener('play', () => setPlaying(true));
+    audio.addEventListener('pause', () => setPlaying(false));
+    audio.addEventListener('loadedmetadata', () => { duration.textContent = format(audio.duration); });
+    audio.addEventListener('timeupdate', () => {
+      current.textContent = format(audio.currentTime);
+      if (Number.isFinite(audio.duration) && audio.duration > 0)
+        seek.value = (audio.currentTime / audio.duration) * 100;
+    });
+    audio.addEventListener('ended', () => { status.textContent = 'Finished'; seek.value = 0; });
+    audio.addEventListener('error', () => { status.textContent = 'Audio could not be loaded'; });
+    seek.addEventListener('input', () => {
+      if (Number.isFinite(audio.duration)) audio.currentTime = (Number(seek.value) / 100) * audio.duration;
+    });
+    volume.addEventListener('input', () => { audio.volume = Number(volume.value); });
+    audio.volume = Number(volume.value);
+  </script>
 </body>
 </html>
