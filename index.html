@@ -173,16 +173,35 @@
 
     // Approximate line timings for the uploaded 1:56 track. Explicit lyric text is intentionally hidden.
     const lyricRows = [
-      { t: 0.0, section: 'Intro' },
-      { t: 4.0 }, { t: 8.0 }, { t: 12.0 }, { t: 16.0 },
-      { t: 20.0, section: 'Verse 1' },
-      { t: 24.0 }, { t: 28.0 }, { t: 32.0 }, { t: 36.0 }, { t: 40.0 },
-      { t: 44.0, section: 'Hook' },
-      { t: 48.0 }, { t: 52.0 }, { t: 56.0 }, { t: 60.0 },
-      { t: 64.0, section: 'Verse 2' },
-      { t: 68.0 }, { t: 72.0 }, { t: 76.0 }, { t: 80.0 }, { t: 84.0 }, { t: 88.0 },
-      { t: 92.0, section: 'Outro' },
-      { t: 96.0 }, { t: 100.0 }, { t: 104.0 }, { t: 108.0 }, { t: 112.0 }
+      { t: 0.0, section: 'Intro', text: 'Wahaj bacha naam…' },
+      { t: 4.0, text: '********' },
+      { t: 8.0, text: '********' },
+      { t: 12.0, text: '********' },
+      { t: 16.0, text: 'Ab teri jal ri kyu jani' },
+      { t: 20.0, section: 'Verse 1', text: 'Haan, ab tu kyun…' },
+      { t: 24.0, text: '********' },
+      { t: 28.0, text: 'Zain ne maara ab fire' },
+      { t: 32.0, text: '********' },
+      { t: 36.0, text: 'Kalakar main' },
+      { t: 40.0, text: 'Chal bhag mere kutte' },
+      { t: 44.0, section: 'Hook', text: '********' },
+      { t: 48.0, text: '********' },
+      { t: 52.0, text: '********' },
+      { t: 56.0, text: '********' },
+      { t: 60.0, text: '********' },
+      { t: 64.0, section: 'Verse 2', text: 'Zain ko tu ab jaane na' },
+      { t: 68.0, text: 'Tujhe mana kiya magar tu maana na' },
+      { t: 72.0, text: '********' },
+      { t: 76.0, text: 'Ab tu munh chhupa raha' },
+      { t: 80.0, text: '********' },
+      { t: 84.0, text: '********' },
+      { t: 88.0, text: '********' },
+      { t: 92.0, section: 'Outro', text: 'Beta, ye halka tha — sudhar ja' },
+      { t: 96.0, text: 'Warna aayega ek aur diss' },
+      { t: 100.0, text: '********' },
+      { t: 104.0, text: 'Zain bacha naam hai' },
+      { t: 108.0, text: '********' },
+      { t: 112.0, text: '********' }
     ];
     const lyricNodes = [];
     lyricRows.forEach((row, index) => {
@@ -194,7 +213,7 @@
       }
       const line = document.createElement('div');
       line.className = 'lyric-line';
-      line.textContent = '********';
+      line.textContent = row.text || '********';
       line.dataset.time = row.t;
       lyricsList.appendChild(line);
       lyricNodes.push(line);
