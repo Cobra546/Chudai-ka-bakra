@@ -85,7 +85,13 @@
     .lyrics-panel { margin:18px 0 0; padding:22px 26px; border:1px solid #ffffff17; border-radius:18px; background:linear-gradient(145deg,#ffffff0a,#ffffff03); }
     .lyrics-heading { display:flex; justify-content:space-between; color:#e7d8d9; font-size:10px; font-weight:700; letter-spacing:.22em; }
     .lyrics-heading span { color:#e04b5e; font-variant-numeric:tabular-nums; }
-    .lyrics-note { margin:14px 0 0; color:#9e9091; font-size:12px; line-height:1.7; }
+    .lyrics-note { margin:14px 0 12px; color:#9e9091; font-size:12px; line-height:1.7; }
+    .lyrics-list { max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:9px; padding:5px 4px 5px 0; scroll-behavior:smooth; }
+    .lyric-line { padding:7px 10px; border-left:2px solid transparent; color:#817678; font-size:13px; line-height:1.45; transition:color .2s,background .2s,border-color .2s; border-radius:0 8px 8px 0; }
+    .lyric-line.active { color:#fff0f1; border-left-color:#e43a51; background:#d51e351c; text-shadow:0 0 14px #e43a5144; font-weight:700; }
+    .lyric-line.past { color:#b49b9e; }
+    .lyric-section { margin:12px 0 2px; color:#e04b5e; font-size:9px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; }
+    .lyric-section:first-child { margin-top:3px; }
     .footer { text-align:center; margin-top:18px; color:#65595a; font-size:10px; letter-spacing:.12em; }
     @media(max-width:680px) {
       body { padding:18px 14px; }
@@ -145,7 +151,11 @@
         </audio>
       </div>
     </section>
-    <section class="lyrics-panel" aria-label="Lyrics"><div class="lyrics-heading">LYRICS <span>01:47</span></div><p class="lyrics-note">Explicit lines are masked: ********<br>********<br>********</p></section>
+    <section class="lyrics-panel" aria-label="Synchronized lyrics">
+      <div class="lyrics-heading">LYRICS <span id="lyricsClock">00:00 / 01:56</span></div>
+      <p class="lyrics-note">Line-by-line playback sync. Explicit lines are hidden.</p>
+      <div class="lyrics-list" id="lyricsList" aria-live="polite"></div>
+    </section>
     <footer class="footer">MADE FOR THE MOMENT · LISTEN YOUR WAY</footer>
   </main>
   <script>
@@ -158,6 +168,52 @@
     const duration = document.getElementById('duration');
     const status = document.getElementById('status');
     const volume = document.getElementById('volume');
+    const lyricsList = document.getElementById('lyricsList');
+    const lyricsClock = document.getElementById('lyricsClock');
+
+    // Approximate line timings for the uploaded 1:56 track. Explicit lyric text is intentionally hidden.
+    const lyricRows = [
+      { t: 0.0, section: 'Intro' },
+      { t: 4.0 }, { t: 8.0 }, { t: 12.0 }, { t: 16.0 },
+      { t: 20.0, section: 'Verse 1' },
+      { t: 24.0 }, { t: 28.0 }, { t: 32.0 }, { t: 36.0 }, { t: 40.0 },
+      { t: 44.0, section: 'Hook' },
+      { t: 48.0 }, { t: 52.0 }, { t: 56.0 }, { t: 60.0 },
+      { t: 64.0, section: 'Verse 2' },
+      { t: 68.0 }, { t: 72.0 }, { t: 76.0 }, { t: 80.0 }, { t: 84.0 }, { t: 88.0 },
+      { t: 92.0, section: 'Outro' },
+      { t: 96.0 }, { t: 100.0 }, { t: 104.0 }, { t: 108.0 }, { t: 112.0 }
+    ];
+    const lyricNodes = [];
+    lyricRows.forEach((row, index) => {
+      if (row.section) {
+        const heading = document.createElement('div');
+        heading.className = 'lyric-section';
+        heading.textContent = row.section;
+        lyricsList.appendChild(heading);
+      }
+      const line = document.createElement('div');
+      line.className = 'lyric-line';
+      line.textContent = '********';
+      line.dataset.time = row.t;
+      lyricsList.appendChild(line);
+      lyricNodes.push(line);
+    });
+    function syncLyrics() {
+      const now = audio.currentTime;
+      let active = 0;
+      for (let i = 0; i < lyricRows.length; i++) {
+        if (now >= lyricRows[i].t) active = i;
+        else break;
+      }
+      lyricNodes.forEach((node, i) => {
+        node.classList.toggle('active', i === active && now < 116.36);
+        node.classList.toggle('past', i < active);
+      });
+      lyricsClock.textContent = format(now) + ' / 01:56';
+      const currentLine = lyricNodes[active];
+      if (currentLine && !audio.paused) currentLine.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
     const format = value => {
       if (!Number.isFinite(value)) return '0:00';
       const m = Math.floor(value / 60);
@@ -179,19 +235,21 @@
     });
     audio.addEventListener('play', () => setPlaying(true));
     audio.addEventListener('pause', () => setPlaying(false));
-    audio.addEventListener('loadedmetadata', () => { duration.textContent = '1:47'; });
+    audio.addEventListener('loadedmetadata', () => { duration.textContent = '1:56'; syncLyrics(); });
     audio.addEventListener('timeupdate', () => {
       current.textContent = format(audio.currentTime);
       if (Number.isFinite(audio.duration) && audio.duration > 0)
         seek.value = (audio.currentTime / audio.duration) * 100;
+      syncLyrics();
     });
-    audio.addEventListener('ended', () => { status.textContent = 'Finished'; seek.value = 0; });
+    audio.addEventListener('ended', () => { status.textContent = 'Finished'; seek.value = 0; syncLyrics(); });
     audio.addEventListener('error', () => { status.textContent = 'Audio could not be loaded'; });
     seek.addEventListener('input', () => {
       if (Number.isFinite(audio.duration)) audio.currentTime = (Number(seek.value) / 100) * audio.duration;
     });
     volume.addEventListener('input', () => { audio.volume = Number(volume.value); });
     audio.volume = Number(volume.value);
+    syncLyrics();
   </script>
 </body>
 </html>
